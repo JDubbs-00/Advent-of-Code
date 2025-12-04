@@ -883,11 +883,11 @@ long long int chinese_remainder(int *n, int *a, int len)
 // Prints answers for sweet stars
 void print_results(char *msg, int res)
 {
-    printf("%s: %d", msg, res);
+    printf("%s: %d\n", msg, res);
 }
 
 // Prints answers for sweet stars
 void print_results_ll(char *msg, long long int res)
 {
-    printf("%s: %lld", msg, res);
+    printf("%s: %lld\n", msg, res);
 }

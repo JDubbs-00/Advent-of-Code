@@ -195,6 +195,18 @@ bool is_increasing(int *arr, int size)
     return true;
 }
 
+// Number is between two values (inclusive)?
+bool is_between(int min, int max, int n)
+{
+    return n >= min && n <= max;
+}
+
+// Large number is between two values (inclusive)?
+bool is_between_ll(long int min, long int max, long int n)
+{
+    return n >= min && n <= max;
+}
+
 // Count the number of occurences in a hash
 int count_hash(bool *arr, int size)
 {

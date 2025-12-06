@@ -1,7 +1,7 @@
 #include "../utl.h"
 
-#define TEST
-//#define REAL
+//#define TEST
+#define REAL
 
 // GUESSES:
 
@@ -10,13 +10,16 @@ int main(int argc, char *argv[])
     clock_t start = clock();
     FILE *fp;
     char *line = _malloc(MAX_LINE_LEN);
-    int res;
+    int res, size, c, i, j;
+    char **grid;
 
     #ifdef TEST
     fp = fopen("input/day_4_example_input.txt", "r");
+    size = 10;
     #endif
     #ifdef REAL
     fp = fopen("input/day_4_input.txt", "r");
+    size = 135;
     #endif
     if (fp == NULL)
     {
@@ -24,20 +27,71 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    
+    c = 0;
+    grid = init_2d_char(size, size);
 
     while ((fgets(line, MAX_LINE_LEN, fp)) != NULL)
     {
         clean_input(line);
         //printf("%s", line);
+
+        copy_str(line, grid[c], size);
+
+        c++;
     }
 
-    
+    for (i = 0, res = 0; i < size; i++)
+    {
+        for (j = 0; j < size; j++)
+        {
+            if (grid[i][j] == '@')
+            {
+                c = 0;
+                if (i > 0 && grid[i - 1][j] == '@')
+                {
+                    c++;
+                }
+                if (j > 0 && grid[i][j - 1] == '@')
+                {
+                    c++;
+                }
+                if (i < size - 1 && grid[i + 1][j] == '@')
+                {
+                    c++;
+                }
+                if (j < size - 1 && grid[i][j + 1] == '@')
+                {
+                    c++;
+                }
+                if (i > 0 && j > 0 && grid[i - 1][j - 1] == '@')
+                {
+                    c++;
+                }
+                if (i > 0 && j < size - 1 && grid[i - 1][j + 1] == '@')
+                {
+                    c++;
+                }
+                if (i < size - 1 && j > 0 && grid[i + 1][j - 1] == '@')
+                {
+                    c++;
+                }
+                if (i < size - 1 && j < size - 1 && grid[i + 1][j + 1] == '@')
+                {
+                    c++;
+                }
+
+                if (c < 4)
+                {
+                    res++;
+                }
+            }
+        }
+    }
 
     if (ferror(fp)) printf("Error reading file.");
     fclose(fp);
     emancipation_proclamation();
     print_time(start, clock());
     print_malloced_mem();
-    print_results("", res);
+    print_results("Accessible rolls of paper", res);
 }

@@ -90,6 +90,12 @@ bool is_lowercase(char c)
     return c >= ASCII_LOWER_A && c <= ASCII_LOWER_Z;
 }
 
+// Is math operator?
+bool is_op(char c)
+{
+    return c == '+' || c == '-' || c == '*' || c == '/';
+}
+
 // Is even?
 bool is_even(int n)
 {
@@ -492,6 +498,30 @@ bool **init_2d_bool(int cols, int rows)
     for (i = 0; i < rows; i++)
     {
         arr[i] = _malloc(cols * sizeof(bool));
+    }
+    return arr;
+}
+
+// Initializes a 2D integer array
+int **init_2d_int(int cols, int rows)
+{
+    int i;
+    int **arr = _malloc(rows * sizeof(int *));
+    for (i = 0; i < rows; i++)
+    {
+        arr[i] = _malloc(cols * sizeof(int));
+    }
+    return arr;
+}
+
+// Initializes a 2D large integer array
+long long int **init_2d_ll(int cols, int rows)
+{
+    int i;
+    long long int **arr = _malloc(rows * sizeof(long long int *));
+    for (i = 0; i < rows; i++)
+    {
+        arr[i] = _malloc(cols * sizeof(long long int));
     }
     return arr;
 }

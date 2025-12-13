@@ -5,87 +5,114 @@
 
 // GUESSES:
 
-static int *circuits;
-static int **prev;
-static int prev_cnt;
-
 typedef struct
 {
     int i1;
     int i2;
     long long int d;
-} min_state;
+} connection;
 
-bool is_valid_connection(int *circuits, int n1, int n2)
+void _merge(connection *arr, int l, int m, int r)
 {
-    int i;
+    int i, j, k;
+    int n1 = m - l + 1;
+    int n2 = r - m;
+    connection *L, *R;
 
-    if (circuits[n1] == -1 || circuits[n2] == -1)
+    L = malloc(n1 * sizeof(connection));
+    R = malloc(n2 * sizeof(connection));
+
+    for (i = 0; i < n1; i++)
     {
-        return true;
+        L[i] = arr[l + i];
+    }
+    for (j = 0; j < n2; j++)
+    {
+        R[j] = arr[m + 1 + j];
     }
 
-    for (i = 0; i < prev_cnt; i++)
+    i = 0;
+    j = 0;
+    k = l;
+    while (i < n1 && j < n2)
     {
-        if (prev[i][0] == n1 && prev[i][1] == n2)
+        if (L[i].d <= R[j].d)
         {
-            return false;
+            arr[k] = L[i];
+            i++;
         }
+        else
+        {
+            arr[k] = R[j];
+            j++;
+        }
+        k++;
     }
 
-    return true;
+    while (i < n1)
+    {
+        arr[k] = L[i];
+        i++;
+        k++;
+    }
+
+    while (j < n2)
+    {
+        arr[k] = R[j];
+        j++;
+        k++;
+    }
+
+    free(L);
+    free(R);
+}
+
+void _merge_sort(connection *arr, int l, int r)
+{
+    if (l < r)
+    {
+        int m = l + (r - l) / 2;
+
+        _merge_sort(arr, l, m);
+        _merge_sort(arr, m + 1, r);
+
+        _merge(arr, l, m, r);
+    }
 }
 
 long long int get_dist(long long int *p1, long long int *p2)
 {
-    long long int d1, d2, d3;
-    long long int sq1, sq2, sq3;
+    long long int d1, d2, d3, sq1, sq2, sq3;
 
     d1 = p1[0] - p2[0];
     d1 = ABS(d1);
-    sq1 = (long long int)(d1 * d1);
+    sq1 = (d1 * d1);
 
     d2 = p1[1] - p2[1];
     d2 = ABS(d2);
-    sq2 = (long long int)(d2 * d2);
+    sq2 = (d2 * d2);
 
     d3 = p1[2] - p2[2];
     d3 = ABS(d3);
-    sq3 = (long long int)(d3 * d3);
+    sq3 = (d3 * d3);
 
     return sq1 + sq2 + sq3;
 }
 
-bool get_min_dist(long long int **list, int c, int start, int sz, min_state *s)
+bool all_connected(int *cons, int sz)
 {
     int i;
-    long long int d;
 
-    s->i1 = c;
-    s->i2 = start;
-    while (!is_valid_connection(circuits, s->i1, s->i2))
+    if (cons[0] == -1)
     {
-        s->i2++;
-
-        if (s->i2 == sz)
-        {
-            return false;
-        }
+        return false;
     }
 
-    s->d = get_dist(list[s->i1], list[s->i2]);
-    for (i = s->i2 + 1; i < sz; i++)
+    for ( i = 0; i < sz; i++)
     {
-        if (!is_valid_connection(circuits, c, i))
+        if (cons[i] != cons[0])
         {
-            continue;
-        }
-
-        d = get_dist(list[c], list[i]);
-        if (d < s->d)
-        {
-            s->i2 = i;
-            s->d = d;
+            return false;
         }
     }
 
@@ -97,21 +124,19 @@ int main(int argc, char *argv[])
     clock_t start = clock();
     FILE *fp;
     char *line = _malloc(MAX_LINE_LEN);
-    int sz, i, j, k, c, connections, m, n;
-    min_state state, min;
+    int sz, i, j, k, m, c;
+    connection *cons, *cur;
     long long int res;
-    int *commas, *counts;
+    int *commas, *unique_cons;
     long long int **pos;
 
     #ifdef TEST
     fp = fopen("input/day_8_example_input.txt", "r");
     sz = 20;
-    connections = 10;
     #endif
     #ifdef REAL
     fp = fopen("input/day_8_input.txt", "r");
     sz = 1000;
-    connections = 1000;
     #endif
     if (fp == NULL)
     {
@@ -119,11 +144,11 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    circuits = _malloc(sz * sizeof(int));
     pos = init_2d_ll(3, sz);
-    prev = init_2d_int(2, connections);
     i = 0;
-    prev_cnt = 0;
+    cons = _malloc((sz * (sz - 1) / 2) * sizeof(connection));
+    c = 0;
+    unique_cons = _malloc(sz * sizeof(int));
 
     while ((fgets(line, MAX_LINE_LEN, fp)) != NULL)
     {
@@ -139,101 +164,85 @@ int main(int argc, char *argv[])
         i++;
     }
 
-    for (i = 0; i < sz; i++)
+    for (i = 0; i < sz - 1; i++)
     {
-        circuits[i] = -1;
-    }
-
-    for (i = 0, c = 0; i < connections; i++)
-    {
-        state.i1 = 0;
-        state.i2 = state.i1 + 1;
-        while (!is_valid_connection(circuits, state.i1, state.i2))
+        for (j = i + 1; j < sz; j++)
         {
-            state.i2++;
-        }
-        state.d = get_dist(pos[state.i1], pos[state.i2]);
+            cons[c].d = get_dist(pos[i], pos[j]);
+            cons[c].i1 = i;
+            cons[c].i2 = j;
 
-        for (j = 0; j < sz - 1; j++)
-        {
-            if (!get_min_dist(pos, j, j + 1, sz, &min))
-            {
-                continue;
-            }
-
-            if (min.d < state.d)
-            {
-                state = min;
-            }
-        }
-
-        if (circuits[state.i1] == -1 && circuits[state.i2] == -1)
-        {
-            circuits[state.i1] = c;
-            circuits[state.i2] = c;
             c++;
         }
-        else if (circuits[state.i1] == circuits[state.i2])
+    }
+
+    _merge_sort(cons, 0, c - 1);
+
+    for (i = 0; i < sz; i++)
+    {
+        unique_cons[i] = -1;
+    }
+
+    for (i = 0, c = 0; c != 1 || !all_connected(unique_cons, sz); i++)
+    {
+        cur = &cons[i];
+
+        if (unique_cons[cur->i1] == -1 && unique_cons[cur->i2] == -1)
+        {
+            unique_cons[cur->i1] = c;
+            unique_cons[cur->i2] = c;
+
+            c++;
+        }
+        else if (unique_cons[cur->i1] == unique_cons[cur->i2])
         {
             //no-op
         }
-        else if (circuits[state.i1] != -1 && circuits[state.i2] != -1)
+        else if (unique_cons[cur->i1] != -1 && unique_cons[cur->i2] != -1)
         {
-            j = circuits[state.i1];
-            k = circuits[state.i2];
+            j = unique_cons[cur->i1];
+            k = unique_cons[cur->i2];
 
             if (k < j)
             {
                 j = k;
-                k = circuits[state.i1];
+                k = unique_cons[cur->i1];
             }
 
             for (m = 0; m < sz; m++)
             {
-                if (circuits[m] != -1)
+                if (unique_cons[m] != -1)
                 {
-                    if (circuits[m] == k)
+                    if (unique_cons[m] == k)
                     {
-                        circuits[m] = j;
+                        unique_cons[m] = j;
                     }
-                    else if (circuits[m] > k)
+                    else if (unique_cons[m] > k)
                     {
-                        circuits[m]--;
+                        unique_cons[m]--;
                     }
                 }
             }
 
             c--;
         }
-        else if (circuits[state.i1] != -1)
+        else if (unique_cons[cur->i1] != -1)
         {
-            circuits[state.i2] = circuits[state.i1];
+            unique_cons[cur->i2] = unique_cons[cur->i1];
         }
         else
         {
-            circuits[state.i1] = circuits[state.i2];
+            unique_cons[cur->i1] = unique_cons[cur->i2];
         }
-
-        prev[prev_cnt][0] = state.i1;
-        prev[prev_cnt][1] = state.i2;
-        prev_cnt++;
-
-        printf("Connection %d formed\n", prev_cnt);
     }
 
-    counts = _malloc(c * sizeof(int));
-    for (i = 0; i < c; i++)
-    {
-        counts[i] = count_occurences_int(circuits, sz, i);
-    }
-
-    merge_sort(counts, 0, c - 1);
-    res = (long long int)(counts[c - 1] * counts[c - 2] * counts[c - 3]);
+    i--;
+    res = pos[cons[i].i1][0] * pos[cons[i].i2][0];
 
     if (ferror(fp)) printf("Error reading file.");
     fclose(fp);
     emancipation_proclamation();
     print_time(start, clock());
     print_malloced_mem();
-    print_results_ll("Largest circuits product", res);
+    print_results_ll("FInal distance from wall", res);
 }

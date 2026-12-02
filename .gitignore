@@ -10,6 +10,9 @@
 
 __pycache__/
 
+# Puzzle inputs (AoC asks that these not be published)
+20*/input/
+
 # AoC session cookie and User-Agent contact info
 .aoc_session
 .aoc_contact

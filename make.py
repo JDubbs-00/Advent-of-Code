@@ -39,10 +39,18 @@ AOC_TZ = timezone(timedelta(hours=-5))  # Puzzles unlock at midnight US Eastern 
 # ./comp.sh 7 a real   -> compile day_7a.c and run on the real input
 COMP_SH = 'gcc -o x.exe day_$1$2.c $([ "$3" = real ] && echo -DREAL) && ./x.exe\n'
 
+# PowerShell equivalent: .\comp 7 a   /   .\comp 7 a real
+COMP_PS1 = """param([string]$Day, [string]$Part, [string]$Mode)
+$flags = @()
+if ($Mode -eq 'real') { $flags += '-DREAL' }
+gcc -o x.exe "day_$Day$Part.c" @flags
+if ($LASTEXITCODE -eq 0) { .\\x.exe }
+"""
+
 
 def write_new(path, content):
-    """Write a file only if it doesn't exist or is empty."""
-    if os.path.exists(path) and os.path.getsize(path) > 0:
+    """Write a file only if it doesn't exist, or exists but is empty and we have content for it."""
+    if os.path.exists(path) and (os.path.getsize(path) > 0 or not content):
         return False
     with open(path, "w", newline="\n") as f:
         f.write(content)
@@ -92,6 +100,7 @@ def make_year(year, days):
                              template.replace("{{DAY}}", str(day)))
 
     created += write_new(os.path.join(year_dir, "comp.sh"), COMP_SH)
+    created += write_new(os.path.join(year_dir, "comp.ps1"), COMP_PS1)
     print(f"{year}: created {created} file(s), existing files left untouched.")
 
 

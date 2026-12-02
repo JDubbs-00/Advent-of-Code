@@ -719,6 +719,28 @@ void remove_char(char *s, char target)
     }
 }
 
+// Opens an input file for reading; exits with a message if it's missing or empty
+FILE *open_input(const char *path)
+{
+    FILE *fp = fopen(path, "r");
+    if (fp == NULL)
+    {
+        printf("Input file not found: %s\n", path);
+        exit(1);
+    }
+
+    fseek(fp, 0, SEEK_END);
+    if (ftell(fp) == 0)
+    {
+        printf("Input file is empty: %s\n", path);
+        fclose(fp);
+        exit(1);
+    }
+    rewind(fp);
+
+    return fp;
+}
+
 // Removes unwanted characters when copy/pasting from a text file
 void clean_input(char *s)
 {

@@ -11,12 +11,7 @@ int main(int argc, char *argv[])
     char *line = _malloc(MAX_LINE_LEN);
     long long int res = 0;
 
-    fp = fopen(INPUT_FILE(DAY), "r");
-    if (fp == NULL)
-    {
-        printf("Input file not found: %s\n", INPUT_FILE(DAY));
-        return 0;
-    }
+    fp = open_input(INPUT_FILE(DAY));
 
 
 

@@ -2,3 +2,15 @@
 *.yml
 *.plist
 *.json
+
+# Build output
+*.exe
+*.dSYM/
+20*/day_*[ab]
+
+__pycache__/
+
+# AoC session cookie and User-Agent contact info
+.aoc_session
+.aoc_contact
+

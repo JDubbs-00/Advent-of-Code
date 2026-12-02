@@ -1,13 +1,24 @@
 #define _GNU_SOURCE
 
 #include <stdio.h>
-#include <time.h>
 #include <stdlib.h>
+#include <string.h>
 #include <stdbool.h>
 #include <time.h>
 #include <math.h>
 
 #include "mem.h"
+
+// Input selection: compile with -DREAL (./comp.sh <day> <part> real) for the real input
+#define STR_(x) #x
+#define STR(x) STR_(x)
+#ifdef REAL
+#define INPUT_FILE(day) "input/day_" STR(day) "_input.txt"
+#define INPUT_MODE "real"
+#else
+#define INPUT_FILE(day) "input/day_" STR(day) "_example_input.txt"
+#define INPUT_MODE "example"
+#endif
 
 #define SEC_TO_MS CLOCKS_PER_SEC
 #define MAX_LINE_LEN 256
@@ -105,7 +116,7 @@ bool is_even(int n)
 // Is odd?
 bool is_odd(int n)
 {
-    return n % 2 == 1;
+    return n % 2 != 0;
 }
 
 // Is string empty?
@@ -875,10 +886,10 @@ double degree_to_radians(double d)
 // TODO
 long long int mul_inv(long long int a, long long int b)
 {
-    int t, q;
-    int b0 = b;
-    int x0 = 0;
-    int x1 = 1;
+    long long int t, q;
+    long long int b0 = b;
+    long long int x0 = 0;
+    long long int x1 = 1;
     if (b == 1)
     {
         return 1;

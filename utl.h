@@ -21,7 +21,10 @@
 #endif
 
 #define SEC_TO_MS CLOCKS_PER_SEC
+// Default line length; to override, define MAX_LINE_LEN before including utl.h
+#ifndef MAX_LINE_LEN
 #define MAX_LINE_LEN 256
+#endif
 
 #define ABS(n) ((n < 0) ? -(n) : n)
 #define MAX(n1, n2) ((n1 > n2) ? n1 : n2)

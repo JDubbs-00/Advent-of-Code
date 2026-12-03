@@ -1,3 +1,4 @@
+//#define MAX_LINE_LEN 4096 // Uncomment for long input lines (default 256); must stay above the include
 #include "../utl.h"
 
 #define DAY 12

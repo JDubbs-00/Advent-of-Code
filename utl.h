@@ -73,6 +73,13 @@ typedef struct
     int y;
 } coordinates;
 
+// A straight line between two coordinates
+typedef struct
+{
+    coordinates a;
+    coordinates b;
+} segment;
+
 // Is number?
 bool is_num(char c)
 {
@@ -900,6 +907,36 @@ void merge_sort(int *arr, int l, int r)
 int manhattan_dist(int x, int y)
 {
     return ABS(x) + ABS(y);
+}
+
+// Gets the grid (Manhattan) distance between two coordinates, moving only up/down/left/right
+int grid_dist(coordinates a, coordinates b)
+{
+    return manhattan_dist(a.x - b.x, a.y - b.y);
+}
+
+// Gets the straight-line (Euclidean) distance between two coordinates
+double straight_dist(coordinates a, coordinates b)
+{
+    double dx = a.x - b.x;
+    double dy = a.y - b.y;
+    return sqrt(dx * dx + dy * dy);
+}
+
+// Gets the squared length of a segment (exact, no floating point)
+long long int segment_len_sq(segment *s)
+{
+    long long int dx = s->a.x - s->b.x;
+    long long int dy = s->a.y - s->b.y;
+    return dx * dx + dy * dy;
+}
+
+// Compares the lengths of two segments: negative if s1 is shorter, 0 if equal, positive if s1 is longer
+int compare_segment_len(segment *s1, segment *s2)
+{
+    long long int l1 = segment_len_sq(s1);
+    long long int l2 = segment_len_sq(s2);
+    return (l1 > l2) - (l1 < l2);
 }
 
 // Converts degrees to radians

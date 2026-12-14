@@ -245,6 +245,17 @@ int count_hash(bool *arr, int size)
     return sum;
 }
 
+// Sum the indices of the true values in a hash
+int sum_hash(bool *arr, int size)
+{
+    int i, sum;
+    for (i = 0, sum = 0; i < size; i++)
+    {
+        if (arr[i]) sum += i;
+    }
+    return sum;
+}
+
 // Gets the index of the nth occurence of a character within a string
 int get_x_occurence(const char *s, char target, int x)
 {

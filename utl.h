@@ -338,6 +338,17 @@ int sum(int *arr, int size)
     return sum;
 }
 
+// Gets the sum of all values in an array
+long long int sum_ll(long long int *arr, int size)
+{
+    long long int sum, i;
+    for (i = 0, sum = 0; i < size; i++)
+    {
+        sum += arr[i];
+    }
+    return sum;
+}
+
 // Gets the minimum large int value in an array
 long long int get_min_ll(long long int *arr, int size)
 {
@@ -701,6 +712,146 @@ void insert_into_arr(int *arr, int size, int index, int value)
             arr[i] = arr[i - 1];
         }
         arr[index] = value;
+}
+
+// Inserts value into an ascending sorted int array holding size elements, keeping it sorted.
+// The array must have room for size + 1 elements. Duplicates are kept (inserted after equal values).
+// Returns the new size.
+int insert_sorted(int *arr, int size, int value)
+{
+    int lo = 0, hi = size, mid, i;
+
+    // Binary search for the first element greater than value
+    while (lo < hi)
+    {
+        mid = lo + (hi - lo) / 2;
+        if (arr[mid] <= value)
+        {
+            lo = mid + 1;
+        }
+        else
+        {
+            hi = mid;
+        }
+    }
+
+    for (i = size; i > lo; i--)
+    {
+        arr[i] = arr[i - 1];
+    }
+    arr[lo] = value;
+
+    return size + 1;
+}
+
+// Inserts value into an ascending sorted large int array holding size elements, keeping it sorted.
+// The array must have room for size + 1 elements. Duplicates are kept (inserted after equal values).
+// Returns the new size.
+int insert_sorted_ll(long long int *arr, int size, long long int value)
+{
+    int lo = 0, hi = size, mid, i;
+
+    // Binary search for the first element greater than value
+    while (lo < hi)
+    {
+        mid = lo + (hi - lo) / 2;
+        if (arr[mid] <= value)
+        {
+            lo = mid + 1;
+        }
+        else
+        {
+            hi = mid;
+        }
+    }
+
+    for (i = size; i > lo; i--)
+    {
+        arr[i] = arr[i - 1];
+    }
+    arr[lo] = value;
+
+    return size + 1;
+}
+
+// Binary searches an ascending sorted int array for target.
+// Returns the index of its first occurrence, or -1 if it isn't there.
+int search_sorted(int *arr, int size, int target)
+{
+    int lo = 0, hi = size, mid;
+
+    // Find the first element not less than target
+    while (lo < hi)
+    {
+        mid = lo + (hi - lo) / 2;
+        if (arr[mid] < target)
+        {
+            lo = mid + 1;
+        }
+        else
+        {
+            hi = mid;
+        }
+    }
+
+    if (lo < size && arr[lo] == target)
+    {
+        return lo;
+    }
+    return -1;
+}
+
+// Binary searches an ascending sorted large int array for target.
+// Returns the index of its first occurrence, or -1 if it isn't there.
+int search_sorted_ll(long long int *arr, int size, long long int target)
+{
+    int lo = 0, hi = size, mid;
+
+    // Find the first element not less than target
+    while (lo < hi)
+    {
+        mid = lo + (hi - lo) / 2;
+        if (arr[mid] < target)
+        {
+            lo = mid + 1;
+        }
+        else
+        {
+            hi = mid;
+        }
+    }
+
+    if (lo < size && arr[lo] == target)
+    {
+        return lo;
+    }
+    return -1;
+}
+
+// Adds value to an ascending sorted int array if it isn't already there, keeping it sorted.
+// The array must have room for *size + 1 elements. Updates *size when value is added.
+// Returns true if value was added, false if it was already present.
+bool add_sorted_unique(int *arr, int *size, int value)
+{
+    if (search_sorted(arr, *size, value) != -1)
+    {
+        return false;
+    }
+    *size = insert_sorted(arr, *size, value);
+    return true;
+}
+
+// Adds value to an ascending sorted large int array if it isn't already there, keeping it sorted.
+// The array must have room for *size + 1 elements. Updates *size when value is added.
+// Returns true if value was added, false if it was already present.
+bool add_sorted_unique_ll(long long int *arr, int *size, long long int value)
+{
+    if (search_sorted_ll(arr, *size, value) != -1)
+    {
+        return false;
+    }
+    *size = insert_sorted_ll(arr, *size, value);
+    return true;
 }
 
 // Removes duplicate delimiters next to each other in a string

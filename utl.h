@@ -270,6 +270,12 @@ int get_x_occurence(const char *s, char target, int x)
     return -1;
 }
 
+// Gets the index of the first occurence of a character within a string
+int get_first_occurence(const char *s, char target)
+{
+    return get_x_occurence(s, target, 1);
+}
+
 // Gets the indices of occurences of a character within a string
 int get_occurences(const char *s, char target, int **arr, int max)
 {
@@ -655,6 +661,10 @@ int split_to_int(int *arr, int size, char *str, char delimiter)
     int c = 0;
 
     arr[c++] = str_to_int(str, delimiter);
+    if (count == 0)
+    {
+        return c;   // no delimiter: the string is a single value
+    }
     for (i = 0; i < count - 1; i++)
     {
         arr[c++] = str_to_int(str + occurences[i] + 1, delimiter);
@@ -681,6 +691,10 @@ int split_to_ll(long long int *arr, int size, char *str, char delimiter)
     int c = 0;
 
     arr[c++] = str_to_ll(str, delimiter);
+    if (count == 0)
+    {
+        return c;   // no delimiter: the string is a single value
+    }
     for (i = 0; i < count - 1; i++)
     {
         arr[c++] = str_to_ll(str + occurences[i] + 1, delimiter);
